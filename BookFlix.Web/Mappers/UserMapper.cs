@@ -48,6 +48,7 @@ namespace BookFlix.Web.Mappers
                 ID = user.ID,
                 Username = user.Username,
                 Email = user.Email,
+                CreatedAt = user.CreatedAt,
                 Roles = user.Roles.Select(r => new RoleDto
                 {
                     ID = r.ID,
