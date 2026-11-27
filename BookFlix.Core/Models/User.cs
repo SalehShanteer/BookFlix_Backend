@@ -1,4 +1,4 @@
-﻿
+
 using System.ComponentModel.DataAnnotations;
 
 namespace BookFlix.Core.Models
@@ -9,7 +9,7 @@ namespace BookFlix.Core.Models
         public string Username { get; set; }
         [EmailAddress(ErrorMessage = "InvalidEmail")]
         public string Email { get; set; }
-        public string PasswordHash { get; set; } // Using BCrypt
+        public string PasswordHash { get; set; } // Using BCrypt (null for external OAuth users)
         public DateTime CreatedAt { get; set; }
         public DateTime? UpdatedAt { get; set; }
 
@@ -17,5 +17,6 @@ namespace BookFlix.Core.Models
         public ICollection<Review> Reviews { get; set; } = new List<Review>();
         public ICollection<UserLog> UserLogs { get; set; } = new List<UserLog>();
         public ICollection<RefreshToken> RefreshTokens { get; set; } = new List<RefreshToken>();
+        public ICollection<UserLogin> UserLogins { get; set; } = new List<UserLogin>();
     }
 }

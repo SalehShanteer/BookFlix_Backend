@@ -6,6 +6,7 @@ using BookFlix.Web.Mappers;
 using BookFlix.Web.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authentication.OAuth;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.IdentityModel.Tokens;
@@ -17,10 +18,13 @@ namespace BookFlix.Web
 {
     public static class WebServiceRegistration
     {
+        public const string ExternalCookieScheme = "ExternalCookie";
+
         public static IServiceCollection AddApiServices(this IServiceCollection services, IConfiguration configuration)
         {
             services.AddHttpContextAccessor();
             services.AddScoped<ICurrentUserContext, CurrentUserContext>();
+            services.AddScoped<IExternalAuthService, ExternalAuthService>();
 
             AddDataProtection(services, configuration);
             AddRateLimiting(services);
@@ -80,17 +84,27 @@ namespace BookFlix.Web
                 dataProtectionBuilder.PersistKeysToFileSystem(new DirectoryInfo(keysPath));
             }
         }
+
         private static void AddAuthentication(IServiceCollection services, IConfiguration configuration)
         {
             var jwtSettings = configuration.GetSection("Jwt");
             byte[] jwtKeyBytes = GetJwtKey(configuration);
 
-            services.AddAuthentication(options =>
+            var authBuilder = services.AddAuthentication(options =>
             {
                 options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
                 options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
                 options.DefaultForbidScheme = JwtBearerDefaults.AuthenticationScheme;
-            }).AddJwtBearer(options =>
+            })
+            .AddCookie(ExternalCookieScheme, options =>
+            {
+                options.Cookie.Name = "bf-external-auth";
+                options.Cookie.HttpOnly = true;
+                options.Cookie.SameSite = SameSiteMode.Lax;
+                options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+                options.ExpireTimeSpan = TimeSpan.FromMinutes(10);
+            })
+            .AddJwtBearer(options =>
             {
                 options.TokenValidationParameters = new TokenValidationParameters
                 {
@@ -115,6 +129,30 @@ namespace BookFlix.Web
                     }
                 };
             });
+
+            var googleClientId = configuration["Authentication:Google:ClientId"];
+            var googleClientSecret = configuration["Authentication:Google:ClientSecret"];
+            if (!string.IsNullOrWhiteSpace(googleClientId) && !string.IsNullOrWhiteSpace(googleClientSecret))
+            {
+                authBuilder.AddGoogle("Google", options =>
+                {
+                    options.SignInScheme = ExternalCookieScheme;
+                    options.ClientId = googleClientId;
+                    options.ClientSecret = googleClientSecret;
+                    options.CallbackPath = "/signin-google";
+                    options.Events = new OAuthEvents
+                    {
+                        OnRemoteFailure = context =>
+                        {
+                            var frontendUrl = configuration["Frontend:OAuthCallbackUrl"];
+                            var errorMsg = context.Failure?.Message ?? "RemoteAuthenticationFailed";
+                            context.Response.Redirect($"{frontendUrl}?error={Uri.EscapeDataString(errorMsg)}");
+                            context.HandleResponse();
+                            return Task.CompletedTask;
+                        }
+                    };
+                });
+            }
         }
 
         private static void SwaggerConfiguration(IServiceCollection services)

@@ -1,4 +1,4 @@
-﻿namespace BookFlix.Core.Helpers
+namespace BookFlix.Core.Helpers
 {
     public static class PasswordHelper
     {
@@ -26,6 +26,9 @@
 
         public static bool VerifyPassword(string password, string hashedPassword)
         {
+            if (string.IsNullOrEmpty(password) || string.IsNullOrEmpty(hashedPassword))
+                return false;
+
             return BCrypt.Net.BCrypt.Verify(password, hashedPassword);
         }
     }

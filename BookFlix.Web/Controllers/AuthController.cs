@@ -1,8 +1,10 @@
 using BookFlix.Web.Extensions;
+using BookFlix.Web.Helpers;
 using BookFlix.Core.Service_Interfaces;
 using BookFlix.Web.Dtos.Auth;
 using BookFlix.Web.Dtos.User;
 using BookFlix.Web.Mapper_Interfaces;
+using BookFlix.Web.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
@@ -17,14 +19,16 @@ namespace BookFlix.Web.Controllers
         private readonly IUserService _userService;
         private readonly IUserMapper _userMapper;
         private readonly IJwtService _jwtService;
+        private readonly IExternalAuthService _externalAuthService;
         private readonly IConfiguration _configuration;
 
-        public AuthController(IAuthService authService, IUserService userService, IUserMapper userMapper, IJwtService jwtService, IConfiguration configuration)
+        public AuthController(IAuthService authService, IUserService userService, IUserMapper userMapper, IJwtService jwtService, IExternalAuthService externalAuthService, IConfiguration configuration)
         {
             _authService = authService;
             _userService = userService;
             _userMapper = userMapper;
             _jwtService = jwtService;
+            _externalAuthService = externalAuthService;
             _configuration = configuration;
         }
 
@@ -83,6 +87,37 @@ namespace BookFlix.Web.Controllers
             return Ok(new { token = result.Value.AccessToken });
         }
 
+        [HttpGet("external-login")]
+        [DisableRateLimiting]
+        [ProducesResponseType(StatusCodes.Status302Found)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<IActionResult> ExternalLoginAsync([FromQuery] int providerId, [FromQuery] string returnUrl)
+        {
+            var callbackUrl = Url.RouteUrl("ExternalCallback", new { providerId, returnUrl });
+
+            var result = await _externalAuthService.CreateChallengeAsync(providerId, callbackUrl, returnUrl);
+            if (result.IsFailure) return HandleFailure(result);
+
+            return Challenge(result.Value.Properties, result.Value.Name);
+        }
+
+        [HttpGet("external-callback", Name = "ExternalCallback")]
+        [DisableRateLimiting]
+        [ProducesResponseType(StatusCodes.Status302Found)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        public async Task<IActionResult> ExternalCallbackAsync([FromQuery] int providerId, [FromQuery] string returnUrl)
+        {
+            var result = await _externalAuthService.HandleCallbackAsync(HttpContext, providerId, returnUrl);
+            if (result.IsFailure) return HandleFailure(result);
+
+            Response.SetTokenCookies(result.Value.AccessToken, result.Value.RefreshToken, _configuration);
+
+            var clientRedirectUrl = RedirectHelper.ResolveOAuthRedirectUrl(Url, _configuration, result.Value.ReturnUrl);
+            return Redirect(clientRedirectUrl);
+        }
+
         [HttpPost("refresh")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
@@ -106,7 +141,7 @@ namespace BookFlix.Web.Controllers
         {
             var refreshToken = Request.GetRefreshTokenFromCookies();
             await _userService.RevokeUserRefreshTokenAsync(refreshToken);
-            Response.DeleteTokenCookies();
+            Response.DeleteTokenCookies(_configuration);
 
             return Ok();
         }

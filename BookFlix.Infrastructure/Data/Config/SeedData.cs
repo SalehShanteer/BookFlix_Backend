@@ -1,4 +1,4 @@
-﻿using BookFlix.Core.Models;
+using BookFlix.Core.Models;
 
 namespace BookFlix.Infrastructure.Data.Config
 {
@@ -98,38 +98,6 @@ namespace BookFlix.Infrastructure.Data.Config
              new BookAuthor { BookID = Book_Dune, AuthorID = Author_Herbert },
              new BookAuthor { BookID = Book_Sapiens, AuthorID = Author_Harari },
              new BookAuthor { BookID = Book_DaVinci, AuthorID = Author_Brown }
-        };
-        }
-
-        public static List<Genre> LoadGenresData()
-        {
-            return new List<Genre>
-        {
-            new Genre { ID = 1, Name = "Fiction" },
-            new Genre { ID = 2, Name = "Nonfiction" },
-            new Genre { ID = 3, Name = "Science Fiction" },
-            new Genre { ID = 4, Name = "Fantasy" },
-            new Genre { ID = 5, Name = "Mystery" },
-            new Genre { ID = 6, Name = "Thriller" },
-            new Genre { ID = 7, Name = "Romance" },
-            new Genre { ID = 8, Name = "Historical Fiction" },
-            new Genre { ID = 9, Name = "Biography" },
-            new Genre { ID = 10, Name = "Autobiography" },
-            new Genre { ID = 11, Name = "Self-Help" },
-            new Genre { ID = 12, Name = "Business" },
-            new Genre { ID = 13, Name = "Science" },
-            new Genre { ID = 14, Name = "History" },
-            new Genre { ID = 15, Name = "Young Adult" },
-            new Genre { ID = 16, Name = "Children" },
-            new Genre { ID = 17, Name = "Poetry" },
-            new Genre { ID = 18, Name = "Horror" },
-            new Genre { ID = 19, Name = "Adventure" },
-            new Genre { ID = 20, Name = "Crime" },
-            new Genre { ID = 21, Name = "Literary Criticism" },
-            new Genre { ID = 22, Name = "Cooking" },
-            new Genre { ID = 23, Name = "Travel" },
-            new Genre { ID = 24, Name = "Philosophy" },
-            new Genre { ID = 25, Name = "Religion" }
         };
         }
 

@@ -63,6 +63,8 @@
     <Folder Include="Files\" />
     <Folder Include="Files\Tables\" />
     <Folder Include="Scripts\" />
+    <Folder Include="Scripts\LookupScripts\" />
+    <Folder Include="StoredProcedures\" />
   </ItemGroup>
   <ItemGroup>
     <Build Include="Books\Tables\Authors.sql" />
@@ -76,12 +78,19 @@
     <Build Include="Users\Tables\UserLogs.sql" />
     <Build Include="Users\Tables\UserRoles.sql" />
     <Build Include="Users\Tables\Users.sql" />
+    <Build Include="Users\Tables\AuthProviders.sql" />
+    <Build Include="Users\Tables\UserLogins.sql" />
     <Build Include="Files\Tables\UploadedFiles.sql" />
+    <Build Include="StoredProcedures\sp_UpsertLookupData.sql" />
   </ItemGroup>
   <ItemGroup>
     <PostDeploy Include="Scripts\SeedData.sql" />
   </ItemGroup>
   <ItemGroup>
+    <None Include="Scripts\LookupScripts\AuthProviders.sql" />
+    <None Include="Scripts\LookupScripts\Genres.sql" />
+    <None Include="Scripts\InitData.sql" />
+    <None Include="Scripts\SampleData.sql" />
     <None Include="BookFlix.Database.publish.xml" />
   </ItemGroup>
 </Project>

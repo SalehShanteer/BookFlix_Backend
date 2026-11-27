@@ -33,5 +33,23 @@ namespace BookFlix.Core.Decorators
 
             return result;
         }
+
+        public async Task<Result<(string AccessToken, string RefreshToken)>> ProcessExternalLoginAsync(int providerId, string providerKey, string email, string name, string ipAddress)
+        {
+            _logger.LogExternalLoginExecuting(providerId, email, ipAddress);
+
+            var result = await _inner.ProcessExternalLoginAsync(providerId, providerKey, email, name, ipAddress);
+
+            if (result.IsFailure)
+            {
+                _logger.LogExternalLoginFailed(providerId, email, result.Error.Key);
+            }
+            else
+            {
+                _logger.LogExternalLoginSuccess(providerId, email, ipAddress);
+            }
+
+            return result;
+        }
     }
 }

@@ -16,6 +16,8 @@ namespace BookFlix.Infrastructure.Data
         public DbSet<UserLog> UserLogs { get; set; }
         public DbSet<RefreshToken> RefreshTokens { get; set; }
         public DbSet<UploadedFile> UploadedFiles { get; set; }
+        public DbSet<UserLogin> UserLogins { get; set; }
+        public DbSet<AuthProvider> AuthProviders { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

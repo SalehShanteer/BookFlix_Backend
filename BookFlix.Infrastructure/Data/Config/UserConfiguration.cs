@@ -19,7 +19,7 @@ namespace BookFlix.Infrastructure.Data.Config
                 .IsRequired()
                 .HasMaxLength(30);
             builder.Property(u => u.PasswordHash)
-                .IsRequired()
+                .IsRequired(false)
                 .HasMaxLength(60);
             builder.Property(u => u.Email)
                 .IsRequired()
@@ -51,6 +51,10 @@ namespace BookFlix.Infrastructure.Data.Config
             builder.HasMany(u => u.RefreshTokens)
                 .WithOne(rt => rt.User)
                 .HasForeignKey(rt => rt.UserID);
+
+            builder.HasMany(u => u.UserLogins)
+                .WithOne(ul => ul.User)
+                .HasForeignKey(ul => ul.UserID);
 
             builder.HasData(SeedData.LoadUsersData());
         }

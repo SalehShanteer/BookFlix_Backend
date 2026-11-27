@@ -4,6 +4,7 @@ namespace BookFlix.Web.Extensions
     {
         public const string AccessTokenCookieName = "bf-access-token";
         public const string RefreshTokenCookieName = "bf-refresh-token";
+        private const string RefreshTokenCookiePath = "/api/auth";
 
         public static void SetTokenCookies(this HttpResponse response, string accessToken, string refreshToken, IConfiguration configuration)
         {
@@ -12,12 +13,13 @@ namespace BookFlix.Web.Extensions
             double accessExpiryMinutes = double.TryParse(jwtSettings["ExpireMinutes"], out var accMin) ? accMin : 30;
             double refreshExpiryDays = double.TryParse(jwtSettings["RefreshTokenExpireDays"], out var refDays) ? refDays : 7;
             var isHttps = response.HttpContext.Request.IsHttps;
-
+            var sameSiteMode = isHttps ? SameSiteMode.None : SameSiteMode.Lax;
+           
             var accessTokenOptions = new CookieOptions
             {
                 HttpOnly = true,
                 Secure = isHttps,
-                SameSite = SameSiteMode.Strict,
+                SameSite = sameSiteMode,
                 Path = "/",
                 Expires = DateTimeOffset.UtcNow.AddMinutes(accessExpiryMinutes)
             };
@@ -25,9 +27,9 @@ namespace BookFlix.Web.Extensions
             var refreshTokenOptions = new CookieOptions
             {
                 HttpOnly = true,
-                Secure = isHttps,
-                SameSite = SameSiteMode.Strict,
-                Path = "/",
+                Secure = isHttps || sameSiteMode == SameSiteMode.None,
+                SameSite = sameSiteMode,
+                Path = RefreshTokenCookiePath,
                 Expires = DateTimeOffset.UtcNow.AddDays(refreshExpiryDays)
             };
 
@@ -35,22 +37,32 @@ namespace BookFlix.Web.Extensions
             response.Cookies.Append(RefreshTokenCookieName, refreshToken, refreshTokenOptions);
         }
 
-        public static void DeleteTokenCookies(this HttpResponse response)
+        public static void DeleteTokenCookies(this HttpResponse response, IConfiguration configuration = null)
         {
+            var isHttps = response.HttpContext.Request.IsHttps;
+            var sameSiteConfig = configuration?["Jwt:CookieSameSite"];
+            var sameSiteMode = sameSiteConfig?.ToLower() switch
+            {
+                "strict" => SameSiteMode.Strict,
+                "lax" => SameSiteMode.Lax,
+                "none" => SameSiteMode.None,
+                _ => isHttps ? SameSiteMode.None : SameSiteMode.Lax
+            };
+
             var accessTokenOptions = new CookieOptions
             {
                 HttpOnly = true,
-                Secure = true,
-                SameSite = SameSiteMode.Strict,
+                Secure = isHttps || sameSiteMode == SameSiteMode.None,
+                SameSite = sameSiteMode,
                 Path = "/"
             };
 
             var refreshTokenOptions = new CookieOptions
             {
                 HttpOnly = true,
-                Secure = true,
-                SameSite = SameSiteMode.Strict,
-                Path = "/"
+                Secure = isHttps || sameSiteMode == SameSiteMode.None,
+                SameSite = sameSiteMode,
+                Path = RefreshTokenCookiePath
             };
             response.Cookies.Delete(AccessTokenCookieName, accessTokenOptions);
             response.Cookies.Delete(RefreshTokenCookieName, refreshTokenOptions);

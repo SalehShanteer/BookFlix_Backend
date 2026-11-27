@@ -1,4 +1,4 @@
-﻿using BookFlix.Core.Helpers;
+using BookFlix.Core.Helpers;
 using BookFlix.Core.Models;
 using BookFlix.Core.Repositories;
 using BookFlix.Core.Service_Interfaces;
@@ -101,11 +101,11 @@ namespace BookFlix.Core.Services
 
             if (existingUser is null) return ReturnUserNotFound();
 
-            if (!PasswordHelper.VerifyPassword(oldPassword, existingUser.PasswordHash))
+            if (existingUser.PasswordHash is not null && !PasswordHelper.VerifyPassword(oldPassword, existingUser.PasswordHash))
             {
                 return Result.Failure(Error.Validation("OldPasswordIncorrect"));
             }
-            else if (oldPassword == newPassword)
+            else if (existingUser.PasswordHash is not null && oldPassword == newPassword)
             {
                 return Result.Failure<User>(Error.Validation("NewPasswordEqualsOldPassword"));
             }

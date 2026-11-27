@@ -17,8 +17,6 @@ namespace BookFlix.Infrastructure.Data.Config
             builder.Property(g => g.Name)
                 .IsRequired()
                 .HasMaxLength(50);
-
-            builder.HasData(SeedData.LoadGenresData());
         }
     }
 }

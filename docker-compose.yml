@@ -53,6 +53,9 @@ services:
       - S3__SecretKey=admin_1234
       - S3__BucketName=bookflix
       - S3__ForcePathStyle=true
+      - Frontend__OAuthCallbackUrl=https://localhost:4200/oauth-callback
+      - Authentication__Google__ClientId=${GOOGLE_CLIENT_ID}
+      - Authentication__Google__ClientSecret=${GOOGLE_CLIENT_SECRET}
     volumes:
       - dp_keys:/root/.aspnet/DataProtection-Keys
     depends_on:
