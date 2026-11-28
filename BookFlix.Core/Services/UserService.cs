@@ -159,6 +159,31 @@ namespace BookFlix.Core.Services
             return Result.Success(existingUser);
         }
 
+        public async Task<Result<User>> UpdateUserProfileAsync(Guid id, string username, string email)
+        {
+            var existingUser = await _userRepository.GetByIDForUpdateAsync(id);
+            if (existingUser is null) return ReturnUserNotFound();
+
+            if (!string.IsNullOrWhiteSpace(username) && existingUser.Username != username)
+            {
+                var usernameResult = await ValidateUsername(username);
+                if (usernameResult.IsFailure) return Result.Failure<User>(Error.Validation(usernameResult.Error.Key));
+                existingUser.Username = username;
+            }
+
+            if (!string.IsNullOrWhiteSpace(email) && existingUser.Email != email)
+            {
+                var emailResult = await ValidateEmail(email);
+                if (emailResult.IsFailure) return Result.Failure<User>(Error.Validation(emailResult.Error.Key));
+                existingUser.Email = email;
+            }
+
+            existingUser.UpdatedAt = DateTime.UtcNow;
+            await _userRepository.SaveChangesAsync();
+
+            return Result.Success(existingUser);
+        }
+
         public async Task<Result<(string AccessToken, string RefreshToken)>> UpdateUserRefreshTokenAsync(string refreshToken)
         {
             if (string.IsNullOrWhiteSpace(refreshToken))

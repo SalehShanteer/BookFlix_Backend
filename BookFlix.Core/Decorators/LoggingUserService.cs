@@ -101,6 +101,18 @@ namespace BookFlix.Core.Decorators
             return result;
         }
 
+        public async Task<Result<User>> UpdateUserProfileAsync(Guid id, string username, string email)
+        {
+            _logger.LogUpdateUserProfileExecuting(id);
+
+            var result = await _inner.UpdateUserProfileAsync(id, username, email);
+            if (result.IsFailure)
+            {
+                _logger.LogUpdateUserProfileFailed(id, result.Error.Key);
+            }
+            return result;
+        }
+
         public async Task<Result<(string AccessToken, string RefreshToken)>> UpdateUserRefreshTokenAsync(string refreshToken)
         {
             _logger.LogUpdateUserRefreshTokenExecuting();

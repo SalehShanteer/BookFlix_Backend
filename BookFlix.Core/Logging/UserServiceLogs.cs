@@ -72,5 +72,11 @@ namespace BookFlix.Core.Logging
 
         [LoggerMessage(EventId = 2023, Level = LogLevel.Warning, Message = "UploadProfileImageAsync failed for UserID {UserId}. Error: {ErrorCode}")]
         public static partial void LogUploadProfileImageFailed(this ILogger logger, Guid userId, string errorCode);
+
+        [LoggerMessage(EventId = 2024, Level = LogLevel.Information, Message = "Executing UpdateUserProfileAsync for UserID {UserId}")]
+        public static partial void LogUpdateUserProfileExecuting(this ILogger logger, Guid userId);
+
+        [LoggerMessage(EventId = 2025, Level = LogLevel.Warning, Message = "UpdateUserProfileAsync failed for UserID {UserId}. Error: {ErrorCode}")]
+        public static partial void LogUpdateUserProfileFailed(this ILogger logger, Guid userId, string errorCode);
     }
 }

@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.StaticFiles;
 
 namespace BookFlix.Web.Controllers
 {
+    // must apply rate limit here
     [Authorize]
     [Route("api/Users")]
     public class UsersController : ApiController
@@ -64,6 +65,18 @@ namespace BookFlix.Web.Controllers
         {
             var userId = _userService.GetCurrentUserID();
             var result = await _userService.UpdateUserEmailAsync(userId, userUpdateEmailDto.Email);
+            if (result.IsFailure) return HandleFailure(result);
+            var userDto = _userMapper.ToUserDto(result.Value);
+            return Ok(userDto);
+        }
+
+        [HttpPut("profile")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<IActionResult> UpdateUserProfileAsync(UserUpdateProfileDto userUpdateProfileDto)
+        {
+            var userId = _userService.GetCurrentUserID();
+            var result = await _userService.UpdateUserProfileAsync(userId, userUpdateProfileDto.Username, userUpdateProfileDto.Email);
             if (result.IsFailure) return HandleFailure(result);
             var userDto = _userMapper.ToUserDto(result.Value);
             return Ok(userDto);
