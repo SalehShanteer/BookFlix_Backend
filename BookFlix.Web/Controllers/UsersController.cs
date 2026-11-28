@@ -3,7 +3,6 @@ using BookFlix.Web.Dtos.User;
 using BookFlix.Web.Mapper_Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.StaticFiles;
 
 namespace BookFlix.Web.Controllers
 {
@@ -41,7 +40,7 @@ namespace BookFlix.Web.Controllers
         public async Task<IActionResult> UpdateUserPasswordAsync(UserUpdatePasswordDto userUpdatePasswordDto)
         {
             var userId = _userService.GetCurrentUserID();
-            var result = await _userService.UpdateUserPasswordAsync(userId, userUpdatePasswordDto.OldPassword, userUpdatePasswordDto.NewPassword);
+            var result = await _userService.UpdateUserPasswordAsync(userId, userUpdatePasswordDto.CurrentPassword, userUpdatePasswordDto.NewPassword);
             if (result.IsFailure) return HandleFailure(result);
             return NoContent();
         }

@@ -9,7 +9,7 @@ namespace BookFlix.Core.Service_Interfaces
         Task<Result<User>> AddUserAsAdminAsync(User user);
         Task<Result<User>> GetUserByIDAsync(Guid id);
         Task<User> GetUserByRefreshTokenAsync(string token);
-        Task<Result> UpdateUserPasswordAsync(Guid userID, string oldPassword, string newPassword);
+        Task<Result> UpdateUserPasswordAsync(Guid userID, string currentPassword, string newPassword);
         Task<Result<User>> UpdateUserUsernameAsync(Guid id, string username);
         Task<Result<User>> UpdateUserEmailAsync(Guid id, string email);
         Task<Result<User>> UpdateUserProfileAsync(Guid id, string username, string email);

@@ -64,10 +64,10 @@ namespace BookFlix.Core.Decorators
             return await _inner.GetUserByRefreshTokenAsync(token);
         }
 
-        public async Task<Result> UpdateUserPasswordAsync(Guid userID, string oldPassword, string newPassword)
+        public async Task<Result> UpdateUserPasswordAsync(Guid userID, string currentPassword, string newPassword)
         {
             _logger.LogUpdateUserPasswordExecuting(userID);
-            var result = await _inner.UpdateUserPasswordAsync(userID, oldPassword, newPassword);
+            var result = await _inner.UpdateUserPasswordAsync(userID, currentPassword, newPassword);
             if (result.IsFailure)
             {
                 _logger.LogUpdateUserPasswordFailed(userID, result.Error.Key);

@@ -93,7 +93,7 @@ namespace BookFlix.Core.Services
             return await _userRepository.GetByIDWithRelationsAsync(refreshToken.UserID);
         }
 
-        public async Task<Result> UpdateUserPasswordAsync(Guid userID, string oldPassword, string newPassword)
+        public async Task<Result> UpdateUserPasswordAsync(Guid userID, string currentPassword, string newPassword)
         {
             if (!IsCurrentUserOrAdmin(userID)) return Result.Failure(Error.Forbidden("AccessDenied"));
 
@@ -101,11 +101,11 @@ namespace BookFlix.Core.Services
 
             if (existingUser is null) return ReturnUserNotFound();
 
-            if (existingUser.PasswordHash is not null && !PasswordHelper.VerifyPassword(oldPassword, existingUser.PasswordHash))
+            if (existingUser.PasswordHash is not null && !PasswordHelper.VerifyPassword(currentPassword, existingUser.PasswordHash))
             {
                 return Result.Failure(Error.Validation("OldPasswordIncorrect"));
             }
-            else if (existingUser.PasswordHash is not null && oldPassword == newPassword)
+            else if (existingUser.PasswordHash is not null && currentPassword == newPassword)
             {
                 return Result.Failure<User>(Error.Validation("NewPasswordEqualsOldPassword"));
             }
