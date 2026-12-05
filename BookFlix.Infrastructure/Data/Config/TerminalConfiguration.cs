@@ -12,8 +12,7 @@ namespace BookFlix.Infrastructure.Data.Config
             builder.HasKey(t => t.ID);
 
             builder.Property(t => t.ClientDeviceId)
-                .IsRequired(false)
-                .HasMaxLength(100);
+                .IsRequired();
             builder.Property(t => t.DeviceName)
                 .IsRequired(false)
                 .HasMaxLength(100);

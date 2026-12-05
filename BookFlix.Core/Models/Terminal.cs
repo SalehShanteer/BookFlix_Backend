@@ -3,7 +3,7 @@ namespace BookFlix.Core.Models
     public class Terminal : BaseEntity
     {
         public Guid UserID { get; set; }
-        public string ClientDeviceId { get; set; }
+        public Guid ClientDeviceId { get; set; }
         public string DeviceName { get; set; }
         public string Browser { get; set; }
         public string IPAddress { get; set; }

@@ -15,8 +15,14 @@ namespace BookFlix.Web.Helpers
             var userAgent = httpContext.Request.Headers.UserAgent.FirstOrDefault();
             var deviceName = InferDeviceName(userAgent);
 
+            if (!Guid.TryParse(deviceId, out var parsedDeviceId))
+            {
+                parsedDeviceId = Guid.NewGuid();
+                httpContext.Response.SetDeviceIdCookie(parsedDeviceId.ToString("N"));
+            }
+
             return new TerminalInfo(
-                deviceId,
+                parsedDeviceId,
                 deviceName.Truncate(100),
                 userAgent.Truncate(100),
                 (httpContext.Connection.RemoteIpAddress?.ToString() ?? "Unknown").Truncate(45));

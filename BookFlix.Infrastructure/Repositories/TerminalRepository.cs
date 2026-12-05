@@ -14,7 +14,7 @@ namespace BookFlix.Infrastructure.Repositories
             _context = context;
         }
 
-        public async Task<Terminal> GetByUserAndDeviceAsync(Guid userId, string clientDeviceId)
+        public async Task<Terminal> GetByUserAndDeviceAsync(Guid userId, Guid clientDeviceId)
         {
             return await _context.Terminals
                 .Include(t => t.RefreshTokens)

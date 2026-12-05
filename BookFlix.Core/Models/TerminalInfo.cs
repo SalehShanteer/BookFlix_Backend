@@ -1,4 +1,4 @@
 namespace BookFlix.Core.Models
 {
-    public record TerminalInfo(string ClientDeviceId, string DeviceName, string Browser, string IPAddress);
+    public record TerminalInfo(Guid ClientDeviceId, string DeviceName, string Browser, string IPAddress);
 }
