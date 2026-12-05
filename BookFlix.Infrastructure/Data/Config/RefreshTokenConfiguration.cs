@@ -1,4 +1,4 @@
-﻿using BookFlix.Core.Models;
+using BookFlix.Core.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -22,9 +22,10 @@ namespace BookFlix.Infrastructure.Data.Config
                 .IsRequired(false);
 
             // Relationships
-            builder.HasOne(rt => rt.User)
-                .WithMany(u => u.RefreshTokens)
-                .HasForeignKey(rt => rt.UserID);
+            builder.HasOne(rt => rt.Terminal)
+                .WithMany(t => t.RefreshTokens)
+                .HasForeignKey(rt => rt.TerminalID)
+                .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }

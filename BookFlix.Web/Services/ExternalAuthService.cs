@@ -1,6 +1,7 @@
 using BookFlix.Core.Repositories;
 using BookFlix.Core.Service_Interfaces;
 using BookFlix.Core.Services.Validation;
+using BookFlix.Web.Helpers;
 using Microsoft.AspNetCore.Authentication;
 using System.Security.Claims;
 
@@ -76,8 +77,9 @@ namespace BookFlix.Web.Services
                 return Result.Failure<(string, string, string)>(Error.Validation("ExternalProviderMissingRequiredClaims"));
             }
 
-            string ipAddress = httpContext.Connection.RemoteIpAddress?.ToString() ?? "Unknown";
-            var result = await _authService.ProcessExternalLoginAsync(providerId, providerKey, email, name, ipAddress);
+            var terminalInfo = httpContext.GetTerminalInfo();
+
+            var result = await _authService.ProcessExternalLoginAsync(providerId, providerKey, email, name, terminalInfo);
 
             if (result.IsFailure)
             {

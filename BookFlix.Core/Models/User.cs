@@ -16,7 +16,7 @@ namespace BookFlix.Core.Models
         public ICollection<Role> Roles { get; set; } = new List<Role>();
         public ICollection<Review> Reviews { get; set; } = new List<Review>();
         public ICollection<UserLog> UserLogs { get; set; } = new List<UserLog>();
-        public ICollection<RefreshToken> RefreshTokens { get; set; } = new List<RefreshToken>();
+        public ICollection<Terminal> Terminals { get; set; } = new List<Terminal>();
         public ICollection<UserLogin> UserLogins { get; set; } = new List<UserLogin>();
     }
 }

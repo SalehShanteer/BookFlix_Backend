@@ -25,6 +25,7 @@ namespace BookFlix.Web
             services.AddHttpContextAccessor();
             services.AddScoped<ICurrentUserContext, CurrentUserContext>();
             services.AddScoped<IExternalAuthService, ExternalAuthService>();
+            services.AddHostedService<RefreshTokenCleanupService>();
 
             AddDataProtection(services, configuration);
             AddRateLimiting(services);

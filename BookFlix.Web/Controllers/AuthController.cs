@@ -41,8 +41,8 @@ namespace BookFlix.Web.Controllers
             var result = await _userService.AddUserAsUserAsync(user);
 
             if (result.IsFailure) return HandleFailure(result);
-            string ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "Unknown";
-            var authResult = await _authService.LoginAsync(userCreateDto.Email, userCreateDto.Password, ipAddress);
+            var terminalInfo = HttpContext.GetTerminalInfo();
+            var authResult = await _authService.LoginAsync(userCreateDto.Email, userCreateDto.Password, terminalInfo);
             if (authResult.IsFailure) return HandleFailure(authResult);
 
             Response.SetTokenCookies(authResult.Value.AccessToken, authResult.Value.RefreshToken, _configuration);
@@ -61,8 +61,8 @@ namespace BookFlix.Web.Controllers
 
             if (result.IsFailure) return HandleFailure(result);
 
-            string ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "Unknown";
-            var authResult = await _authService.LoginAsync(userCreateDto.Email, userCreateDto.Password, ipAddress);
+            var terminalInfo = HttpContext.GetTerminalInfo();
+            var authResult = await _authService.LoginAsync(userCreateDto.Email, userCreateDto.Password, terminalInfo);
 
             if (authResult.IsFailure) return HandleFailure(authResult);
 
@@ -77,8 +77,8 @@ namespace BookFlix.Web.Controllers
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         public async Task<IActionResult> LoginAsync([FromBody] LoginDto loginDto)
         {
-            string ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "Unknown";
-            var result = await _authService.LoginAsync(loginDto.Email, loginDto.Password, ipAddress);
+            var terminalInfo = HttpContext.GetTerminalInfo();
+            var result = await _authService.LoginAsync(loginDto.Email, loginDto.Password, terminalInfo);
 
             if (result.IsFailure) return HandleFailure(result);
 

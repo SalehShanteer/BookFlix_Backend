@@ -1,4 +1,4 @@
-﻿using BookFlix.Core.Models;
+using BookFlix.Core.Models;
 using BookFlix.Core.Repositories;
 using BookFlix.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
@@ -20,7 +20,14 @@ namespace BookFlix.Infrastructure.Repositories
         }
 
         public async Task<RefreshToken> GetByTokenAsync(string token)
-            => await _context.RefreshTokens.SingleOrDefaultAsync(rt => rt.Token == token);
+            => await _context.RefreshTokens
+                .Include(rt => rt.Terminal)
+                .SingleOrDefaultAsync(rt => rt.Token == token);
+
+        public async Task<int> DeleteExpiredOrRevokedAsync(DateTime olderThan, CancellationToken cancellationToken = default)
+            => await _context.RefreshTokens
+                .Where(rt => (rt.RevokedAt != null && rt.RevokedAt < olderThan) || rt.ExpiresAt < olderThan)
+                .ExecuteDeleteAsync(cancellationToken);
 
         public async Task SaveChangesAsync() => await _context.SaveChangesAsync();
     }

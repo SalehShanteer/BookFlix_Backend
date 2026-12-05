@@ -87,10 +87,12 @@ namespace BookFlix.Core.Services
 
         public async Task<User> GetUserByRefreshTokenAsync(string token)
         {
-            var refreshToken = await _refreshTokenRepository.GetByTokenAsync(token);
-            if (refreshToken is null || !refreshToken.IsActive) return null;
+            var hashedToken = _jwtService.HashRefreshToken(token);
+            var refreshToken = await _refreshTokenRepository.GetByTokenAsync(hashedToken);
+            if (refreshToken is null || !refreshToken.IsActive || refreshToken.Terminal is null || refreshToken.Terminal.RevokedAt is not null)
+                return null;
 
-            return await _userRepository.GetByIDWithRelationsAsync(refreshToken.UserID);
+            return await _userRepository.GetByIDWithRelationsAsync(refreshToken.Terminal.UserID);
         }
 
         public async Task<Result> UpdateUserPasswordAsync(Guid userID, string currentPassword, string newPassword)
@@ -192,27 +194,31 @@ namespace BookFlix.Core.Services
             var user = await GetUserByRefreshTokenAsync(refreshToken);
             if (user is null) return UnauthorizedRequest("InvalidRefreshToken");
 
-            var storedToken = user.RefreshTokens.FirstOrDefault(rt => rt.Token == refreshToken);
-            if (storedToken is null || !storedToken.IsActive)
+            var hashedToken = _jwtService.HashRefreshToken(refreshToken);
+            var storedToken = user.Terminals
+                .SelectMany(t => t.RefreshTokens)
+                .FirstOrDefault(rt => rt.Token == hashedToken);
+            if (storedToken is null || !storedToken.IsActive || storedToken.Terminal.RevokedAt is not null)
                 return UnauthorizedRequest("RefreshTokenExpiredOrRevoked");
 
             // Issue new tokens
             var newAccessToken = _jwtService.GenerateJwtToken(user);
-            var newRefreshToken = _jwtService.GenerateRefreshToken(user.ID, storedToken.ExpiresAt);
+            var (newRefreshToken, rawNewRefreshToken) = _jwtService.GenerateRefreshToken(storedToken.TerminalID, storedToken.ExpiresAt);
 
             // Revoke old token
             storedToken.RevokedAt = DateTime.UtcNow;
-            user.RefreshTokens.Add(newRefreshToken);
+            storedToken.Terminal.LastActiveAt = DateTime.UtcNow;
+            storedToken.Terminal.RefreshTokens.Add(newRefreshToken);
 
             await _userRepository.SaveChangesAsync();
 
-            return Result.Success((newAccessToken, newRefreshToken.Token));
+            return Result.Success((newAccessToken, rawNewRefreshToken));
         }
         public async Task RevokeUserRefreshTokenAsync(string refreshToken)
         {
             if (string.IsNullOrEmpty(refreshToken)) return;
 
-            var refreshTokenToRevoke = await _refreshTokenRepository.GetByTokenAsync(refreshToken);
+            var refreshTokenToRevoke = await _refreshTokenRepository.GetByTokenAsync(_jwtService.HashRefreshToken(refreshToken));
 
             if (refreshTokenToRevoke is not null)
             {

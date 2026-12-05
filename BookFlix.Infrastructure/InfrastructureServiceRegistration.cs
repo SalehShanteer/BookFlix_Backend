@@ -32,6 +32,7 @@ namespace BookFlix.Infrastructure
             services.AddScoped<IRoleRepository, RoleRepository>();
             services.AddScoped<IUserLogRepository, UserLogRepository>();
             services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
+            services.AddScoped<ITerminalRepository, TerminalRepository>();
             services.AddScoped<IUploadedFileRepository, UploadedFileRepository>();
             services.AddScoped<IUserLoginRepository, UserLoginRepository>();
             services.AddScoped<IAuthProviderRepository, AuthProviderRepository>();

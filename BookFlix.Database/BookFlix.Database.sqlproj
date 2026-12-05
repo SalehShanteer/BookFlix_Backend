@@ -82,6 +82,7 @@
     <Build Include="Users\Tables\UserLogins.sql" />
     <Build Include="Files\Tables\UploadedFiles.sql" />
     <Build Include="StoredProcedures\sp_UpsertLookupData.sql" />
+    <Build Include="Users\Tables\Terminals.sql" />
   </ItemGroup>
   <ItemGroup>
     <PostDeploy Include="Scripts\SeedData.sql" />

@@ -1,4 +1,4 @@
-﻿using BookFlix.Core.Models;
+using BookFlix.Core.Models;
 using BookFlix.Core.Repositories;
 using BookFlix.Core.Service_Interfaces;
 using Microsoft.Extensions.Configuration;
@@ -59,35 +59,39 @@ namespace BookFlix.Core.Services
             return new JwtSecurityTokenHandler().WriteToken(token);
         }
 
-        public RefreshToken GenerateRefreshToken(Guid userID)
+        public (RefreshToken Entity, string RawToken) GenerateRefreshToken(Guid terminalID)
         {
             var jwtSettings = _configuration.GetSection("Jwt");
+            var rawToken = Convert.ToBase64String(RandomNumberGenerator.GetBytes(64));
             var refreshToken = new RefreshToken
             {
-                Token = Convert.ToBase64String(RandomNumberGenerator.GetBytes(64)),
+                Token = HashRefreshToken(rawToken),
                 CreatedAt = DateTime.UtcNow,
                 ExpiresAt = DateTime.UtcNow.AddDays(int.Parse(jwtSettings["RefreshTokenExpireDays"] ?? "7")),
-                UserID = userID
+                TerminalID = terminalID
             };
-            return refreshToken;
+            return (refreshToken, rawToken);
         }
 
-        public RefreshToken GenerateRefreshToken(Guid userID, DateTime expireDate)
+        public (RefreshToken Entity, string RawToken) GenerateRefreshToken(Guid terminalID, DateTime expireDate)
         {
-            var jwtSettings = _configuration.GetSection("Jwt");
+            var rawToken = Convert.ToBase64String(RandomNumberGenerator.GetBytes(64));
             var refreshToken = new RefreshToken
             {
-                Token = Convert.ToBase64String(RandomNumberGenerator.GetBytes(64)),
+                Token = HashRefreshToken(rawToken),
                 ExpiresAt = expireDate,
-                UserID = userID
+                TerminalID = terminalID
             };
-            return refreshToken;
+            return (refreshToken, rawToken);
         }
+
+        public string HashRefreshToken(string rawToken)
+            => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(rawToken)));
 
         public async Task<bool> IsValidRefreshToken(string token)
         {
             if (string.IsNullOrEmpty(token)) return false;
-            var refreshToken = await _refreshTokenRepository.GetByTokenAsync(token);
+            var refreshToken = await _refreshTokenRepository.GetByTokenAsync(HashRefreshToken(token));
 
             return refreshToken is not null && refreshToken.IsActive;
         }

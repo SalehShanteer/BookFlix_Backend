@@ -29,7 +29,8 @@ namespace BookFlix.Infrastructure.Repositories
         public async Task<User> GetByIDWithRelationsAsync(Guid id)
             => await Context.Users
                 .AsSplitQuery()
-                .Include(u => u.RefreshTokens)
+                .Include(u => u.Terminals)
+                    .ThenInclude(t => t.RefreshTokens)
                 .Include(u => u.Reviews)
                 .Include(u => u.Roles)
                 .FirstOrDefaultAsync(u => u.ID == id);

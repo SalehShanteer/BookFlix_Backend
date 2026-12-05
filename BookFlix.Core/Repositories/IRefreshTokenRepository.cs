@@ -1,4 +1,4 @@
-﻿using BookFlix.Core.Models;
+using BookFlix.Core.Models;
 
 namespace BookFlix.Core.Repositories
 {
@@ -6,6 +6,7 @@ namespace BookFlix.Core.Repositories
     {
         Task<RefreshToken> AddAsync(RefreshToken entity);
         Task<RefreshToken> GetByTokenAsync(string token);
+        Task<int> DeleteExpiredOrRevokedAsync(DateTime olderThan, CancellationToken cancellationToken = default);
         Task SaveChangesAsync();
     }
 }

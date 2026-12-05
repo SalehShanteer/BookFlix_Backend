@@ -16,6 +16,7 @@ namespace BookFlix.Core.Services
         private readonly IRoleRepository _roleRepository;
         private readonly IUserLoginRepository _userLoginRepository;
         private readonly IAuthProviderRepository _authProviderRepository;
+        private readonly ITerminalRepository _terminalRepository;
 
         public AuthService(
             IUserRepository userRepository,
@@ -23,7 +24,8 @@ namespace BookFlix.Core.Services
             IJwtService jwtService,
             IRoleRepository roleRepository,
             IUserLoginRepository userLoginRepository,
-            IAuthProviderRepository authProviderRepository)
+            IAuthProviderRepository authProviderRepository,
+            ITerminalRepository terminalRepository)
         {
             _userRepository = userRepository;
             _userLogRepository = userLogRepository;
@@ -31,9 +33,10 @@ namespace BookFlix.Core.Services
             _roleRepository = roleRepository;
             _userLoginRepository = userLoginRepository;
             _authProviderRepository = authProviderRepository;
+            _terminalRepository = terminalRepository;
         }
 
-        public async Task<Result<(string AccessToken, string RefreshToken)>> LoginAsync(string email, string password, string ipAddress)
+        public async Task<Result<(string AccessToken, string RefreshToken)>> LoginAsync(string email, string password, TerminalInfo terminalInfo)
         {
             if (string.IsNullOrWhiteSpace(email))
             {
@@ -47,16 +50,16 @@ namespace BookFlix.Core.Services
             {
                 if (user is not null)
                 {
-                    await LogLoginAttempt(user.ID, false, ipAddress);
+                    await LogLoginAttempt(user.ID, false, terminalInfo.IPAddress);
                 }
                 return Result.Failure<(string, string)>(Error.NotFound("InvalidCredentials"));
             }
 
-            await LogLoginAttempt(user.ID, true, ipAddress);
-            return await ReturnTokens(user);
+            await LogLoginAttempt(user.ID, true, terminalInfo.IPAddress);
+            return await ReturnTokens(user, terminalInfo);
         }
 
-        public async Task<Result<(string AccessToken, string RefreshToken)>> ProcessExternalLoginAsync(int providerId, string providerKey, string email, string name, string ipAddress)
+        public async Task<Result<(string AccessToken, string RefreshToken)>> ProcessExternalLoginAsync(int providerId, string providerKey, string email, string name, TerminalInfo terminalInfo)
         {
             if (string.IsNullOrWhiteSpace(providerKey) || string.IsNullOrWhiteSpace(email))
             {
@@ -121,8 +124,8 @@ namespace BookFlix.Core.Services
                 }
             }
 
-            await LogLoginAttempt(user.ID, true, ipAddress);
-            return await ReturnTokens(user);
+            await LogLoginAttempt(user.ID, true, terminalInfo.IPAddress);
+            return await ReturnTokens(user, terminalInfo);
         }
 
         private async Task<string> GenerateUniqueUsernameAsync(string displayName, string email)
@@ -166,14 +169,47 @@ namespace BookFlix.Core.Services
             await _userLogRepository.AddAsync(log);
         }
 
-        private async Task<Result<(string AccessToken, string RefreshToken)>> ReturnTokens(User user)
+        private async Task<Result<(string AccessToken, string RefreshToken)>> ReturnTokens(User user, TerminalInfo terminalInfo)
         {
             string accessToken = _jwtService.GenerateJwtToken(user);
-            var refreshToken = _jwtService.GenerateRefreshToken(user.ID);
-            user.RefreshTokens.Add(refreshToken);
+            var now = DateTime.UtcNow;
+
+            var terminal = await _terminalRepository.GetByUserAndDeviceAsync(user.ID, terminalInfo.ClientDeviceId);
+
+            if (terminal is not null)
+            {
+                terminal.DeviceName = terminalInfo.DeviceName;
+                terminal.Browser = terminalInfo.Browser;
+                terminal.IPAddress = terminalInfo.IPAddress;
+                terminal.LastActiveAt = now;
+                terminal.RevokedAt = null;
+
+                foreach (var activeToken in terminal.RefreshTokens.Where(rt => rt.IsActive))
+                {
+                    activeToken.RevokedAt = now;
+                }
+            }
+            else
+            {
+                terminal = new Terminal
+                {
+                    ID = Guid.NewGuid(),
+                    UserID = user.ID,
+                    ClientDeviceId = terminalInfo.ClientDeviceId,
+                    DeviceName = terminalInfo.DeviceName,
+                    Browser = terminalInfo.Browser,
+                    IPAddress = terminalInfo.IPAddress,
+                    CreatedAt = now,
+                    LastActiveAt = now
+                };
+                await _terminalRepository.AddAsync(terminal);
+            }
+
+            var (refreshToken, rawRefreshToken) = _jwtService.GenerateRefreshToken(terminal.ID);
+            terminal.RefreshTokens.Add(refreshToken);
             await _userRepository.SaveChangesAsync();
 
-            return Result.Success((accessToken, refreshToken.Token));
+            return Result.Success((accessToken, rawRefreshToken));
         }
     }
 }

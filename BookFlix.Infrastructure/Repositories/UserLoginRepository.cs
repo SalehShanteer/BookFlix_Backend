@@ -20,7 +20,8 @@ namespace BookFlix.Infrastructure.Repositories
                 .Include(ul => ul.User)
                     .ThenInclude(u => u.Roles)
                 .Include(ul => ul.User)
-                    .ThenInclude(u => u.RefreshTokens)
+                    .ThenInclude(u => u.Terminals)
+                        .ThenInclude(t => t.RefreshTokens)
                 .Include(ul => ul.Provider)
                 .FirstOrDefaultAsync(ul => ul.ProviderID == providerId && ul.ProviderKey == providerKey);
         }

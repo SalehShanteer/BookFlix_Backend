@@ -3,6 +3,7 @@ namespace BookFlix.Web.Extensions
     public static class HttpRequestExtension
     {
         public const string RefreshTokenCookieName = "bf-refresh-token";
+        public const string DeviceCookieName = "device_id";
 
         public static string GetRefreshTokenFromCookies(this HttpRequest request)
         {
@@ -11,6 +12,11 @@ namespace BookFlix.Web.Extensions
                 return refreshToken;
             }
             return null;
+        }
+
+        public static string GetDeviceIdFromCookies(this HttpRequest request)
+        {
+            return request.Cookies.TryGetValue(DeviceCookieName, out var deviceId) ? deviceId : null;
         }
     }
 }

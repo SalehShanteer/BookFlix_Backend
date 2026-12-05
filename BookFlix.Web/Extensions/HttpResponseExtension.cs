@@ -4,7 +4,19 @@ namespace BookFlix.Web.Extensions
     {
         public const string AccessTokenCookieName = "bf-access-token";
         public const string RefreshTokenCookieName = "bf-refresh-token";
+        public const string DeviceCookieName = HttpRequestExtension.DeviceCookieName;
         private const string RefreshTokenCookiePath = "/api/auth";
+
+        public static void SetDeviceIdCookie(this HttpResponse response, string deviceId)
+        {
+            response.Cookies.Append(DeviceCookieName, deviceId, new CookieOptions
+            {
+                HttpOnly = true,
+                Secure = response.HttpContext.Request.IsHttps,
+                SameSite = SameSiteMode.Lax,
+                Expires = DateTimeOffset.UtcNow.AddYears(1)
+            });
+        }
 
         public static void SetTokenCookies(this HttpResponse response, string accessToken, string refreshToken, IConfiguration configuration)
         {

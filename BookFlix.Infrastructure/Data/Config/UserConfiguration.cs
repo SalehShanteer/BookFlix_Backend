@@ -48,9 +48,10 @@ namespace BookFlix.Infrastructure.Data.Config
                 .WithOne(r => r.User)
                 .HasForeignKey(r => r.UserID);
 
-            builder.HasMany(u => u.RefreshTokens)
-                .WithOne(rt => rt.User)
-                .HasForeignKey(rt => rt.UserID);
+            builder.HasMany(u => u.Terminals)
+                .WithOne(t => t.User)
+                .HasForeignKey(t => t.UserID)
+                .OnDelete(DeleteBehavior.Restrict);
 
             builder.HasMany(u => u.UserLogins)
                 .WithOne(ul => ul.User)

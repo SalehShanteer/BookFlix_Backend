@@ -1,4 +1,4 @@
-﻿namespace BookFlix.Core.Models
+namespace BookFlix.Core.Models
 {
     public class RefreshToken : BaseEntity
     {
@@ -9,7 +9,7 @@
         public bool IsExpired => DateTime.UtcNow >= ExpiresAt;
         public bool IsActive => RevokedAt is null && !IsExpired;
 
-        public Guid UserID { get; set; }
-        public User User { get; set; }
+        public Guid TerminalID { get; set; }
+        public Terminal Terminal { get; set; }
     }
 }
